@@ -1,0 +1,104 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/jetbrains-mono";
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --color-ink: #1d1a19;
+  --color-ink-2: #3a3432;
+  --color-slate: #5c5552;
+  --color-muted: #756e6a;
+  --color-faint: #9a928e;
+  --color-line: #e8e2de;
+  --color-line-2: #f2ede9;
+  --color-soft: #faf7f4;
+  --color-brand: #d24410;
+  --color-brand-700: #a93608;
+  --color-brand-400: #ff6a2b;
+  --color-brand-200: #ffd2bd;
+  --color-brand-50: #fff3ec;
+  --color-ember: #ff5e1f;
+  --color-rose: #f0437a;
+  --color-cream: #f0e3de;
+  --color-cream-2: #fffbf5;
+  --color-night: #151414;
+  --color-night-2: #1f1d1d;
+  --color-night-3: #2a2727;
+  --color-ash: #9a9390;
+  --color-ok: #0e7a4a;
+  --color-ok-bg: #e5f5ec;
+  --color-warn: #9a4d00;
+  --color-warn-bg: #fff1dc;
+  --color-bad: #c01530;
+  --color-bad-bg: #ffe8ec;
+}
+
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { color: var(--color-ink); background: #fff; font-feature-settings: "ss01"; }
+::selection { background: var(--color-brand-200); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* guias verticais do site, como linhas de um caderno */
+.guides { position: relative; }
+.guides::before, .guides::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--color-line-2); pointer-events: none; z-index: 0;
+}
+.guides::before { left: max(16px, calc(50% - 649px)); }
+.guides::after { right: max(16px, calc(50% - 649px)); }
+.dark-guides::before, .dark-guides::after { background: rgba(255, 255, 255, 0.07); }
+
+.btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 6px; font-weight: 500; font-size: 15px;
+  padding: .62rem 1rem; transition: background .15s, color .15s, box-shadow .15s, transform .15s; white-space: nowrap; }
+.btn-primary { background: var(--color-brand); color: #fff; }
+.btn-primary:hover { background: var(--color-brand-700); }
+.btn-ghost { background: #fff; color: var(--color-brand); box-shadow: inset 0 0 0 1px var(--color-line); }
+.btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--color-brand-200); }
+.btn .chev { transition: transform .15s; }
+.btn:hover .chev { transform: translateX(2px); }
+.btn-sm { font-size: 13px; padding: .4rem .7rem; }
+
+.focus-ring:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--color-brand); outline-offset: 2px;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.reveal { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.marquee { animation: marquee 40s linear infinite; }
+@keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .marquee, .pulse-dot { animation: none !important; }
+}
+
+/* tabelas do painel */
+.tbl { width: 100%; font-size: 13.5px; border-collapse: separate; border-spacing: 0; }
+.tbl th { text-align: left; font-weight: 500; color: var(--color-muted); font-size: 12px; padding: 8px 12px;
+  border-bottom: 1px solid var(--color-line); white-space: nowrap; background: #fff; position: sticky; top: 0; }
+.tbl td { padding: 10px 12px; border-bottom: 1px solid var(--color-line-2); vertical-align: middle; }
+.tbl tr:hover td { background: var(--color-soft); }
+.tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+.input { width: 100%; border-radius: 6px; border: 1px solid var(--color-line); background: #fff; padding: .5rem .7rem; font-size: 14px; }
+.input:focus { border-color: var(--color-brand-400); outline: none; box-shadow: 0 0 0 3px var(--color-brand-50); }
+.label { display: block; font-size: 13px; font-weight: 500; color: var(--color-ink-2); margin-bottom: 4px; }
+
+/* ───── site: linguagem do modelo (fundo carvão, creme, laranja, linhas tracejadas) ───── */
+.site { background: var(--color-night); color: var(--color-cream); }
+.site ::selection { background: var(--color-ember); color: #fff; }
+.dash-x { background-image: linear-gradient(to right, rgba(240,227,222,.16) 50%, transparent 0); background-size: 14px 1px; background-repeat: repeat-x; height: 1px; }
+.dash-y { background-image: linear-gradient(to bottom, rgba(240,227,222,.16) 50%, transparent 0); background-size: 1px 14px; background-repeat: repeat-y; width: 1px; }
+.dots { background-image: radial-gradient(rgba(240,227,222,.16) 1px, transparent 1.2px); background-size: 14px 14px; }
+.hot { background: linear-gradient(90deg, #ffb02e 0%, #ff5e1f 48%, #f0437a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hot-bar { background: linear-gradient(90deg, #ffb02e, #ff5e1f 50%, #f0437a); }
+.pill { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; font-weight: 500; font-size: 15px; padding: .7rem 1.35rem; transition: background .15s, color .15s, border-color .15s; white-space: nowrap; }
+.pill-hot { background: var(--color-ember); color: #fff; }
+.pill-hot:hover { background: #ff7238; }
+.pill-line { border: 1px solid rgba(240,227,222,.2); color: var(--color-cream); }
+.pill-line:hover { border-color: rgba(240,227,222,.5); }
+.pill-sm { font-size: 14px; padding: .45rem 1rem; }
+.corner { position: absolute; width: 9px; height: 9px; border: 1px solid rgba(240,227,222,.28); background: var(--color-night); border-radius: 2px; }
+.link-u { background-image: linear-gradient(var(--color-ember), var(--color-ember)); background-size: 100% 1px; background-position: 0 100%; background-repeat: no-repeat; padding-bottom: 2px; }
+.link-u:hover { background-size: 100% 2px; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ash); font-weight: 500; }
