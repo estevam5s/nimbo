@@ -1,0 +1,63 @@
+# 21/12/2026: Nimbo, painel das contas Cloudflare (contêiner nimbo, /opt/nimbo). DNS no Registro.br: A nimbo.sysresearch.com.br -> 77.216.203.35
+http:
+  middlewares:
+    nimbo-ratelimit:
+      rateLimit:
+        average: 20
+        period: 1s
+        burst: 40
+    # endereço antigo (cloudflare): leva ao novo. O nome da empresa no endereço podia parecer página falsa dela
+    nimbo-antigo:
+      redirectRegex:
+        regex: "^https?://cloudflare\\.sysresearch\\.com\\.br/(.*)"
+        replacement: "https://nimbo.sysresearch.com.br/${1}"
+        permanent: true
+  routers:
+    https-nimbo-antigo:
+      rule: "Host(`cloudflare.sysresearch.com.br`)"
+      service: nimbo
+      entryPoints: [https]
+      priority: 100
+      middlewares: [nimbo-antigo]
+      tls:
+        certResolver: letsencrypt
+    http-nimbo-antigo:
+      rule: "Host(`cloudflare.sysresearch.com.br`)"
+      service: nimbo
+      entryPoints: [http]
+      priority: 100
+      middlewares: [nimbo-antigo]
+    https-nimbo-cf:
+      rule: "Host(`nimbo.sysresearch.com.br`)"
+      service: nimbo
+      entryPoints: [https]
+      priority: 100
+      middlewares: [portao@file, compressao-estevam@file, nimbo-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-nimbo-cf:
+      rule: "Host(`nimbo.sysresearch.com.br`)"
+      service: nimbo
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+    https-nimbo-sslip:
+      rule: "Host(`nimbo.77-216-203-35.sslip.io`)"
+      service: nimbo
+      entryPoints: [https]
+      priority: 100
+      middlewares: [portao@file, compressao-estevam@file, nimbo-ratelimit]
+      tls:
+        certResolver: letsencrypt
+    http-nimbo-sslip:
+      rule: "Host(`nimbo.77-216-203-35.sslip.io`)"
+      service: nimbo
+      entryPoints: [http]
+      priority: 100
+      middlewares: [redirect-to-https@file]
+  services:
+    nimbo:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://nimbo:3000/"
