@@ -154,15 +154,18 @@ export async function cadastrarChave(adminId: number, tipo: Tipo, desafio: strin
   return rotulo;
 }
 
+/** A biometria pode estar no chaveiro do celular ou em outro navegador: deixa o navegador oferecer o que foi gravado no cadastro, e não só este aparelho. */
+const biometriaPor = (t: string[] | null) => { const l = (t ?? []).filter((x) => x === "internal" || x === "hybrid"); return (l.length ? l : ["internal"]) as ("internal" | "hybrid")[]; };
+
 /** adminId nulo: entrada sem senha. Com adminId: segunda etapa ou confirmação. */
 export async function opcoesUso(tipo: Tipo, adminId: number | null, purpose: string, ip: string) {
-  const lista = await q<{ credential_id: string }>(
-    "select credential_id from webauthn_keys where kind=$1 and ($2::int is null or admin_id=$2) order by id desc limit 50", [tipo, adminId]);
+  const lista = await q<{ credential_id: string; transports: string[] | null }>(
+    "select credential_id, transports from webauthn_keys where kind=$1 and ($2::int is null or admin_id=$2) order by id desc limit 50", [tipo, adminId]);
   if (!lista.length) throw new Recusa(tipo === "yubikey" ? "Nenhuma YubiKey cadastrada." : "Nenhuma biometria cadastrada.");
   const opcoes = await generateAuthenticationOptions({
     rpID: RP, timeout: POLITICA.tempoMs, userVerification: "required", challenge: new Uint8Array(randomBytes(POLITICA.desafioBytes)),
     // sem a lista com USB/NFC o navegador oferece o Touch ID antes da chave física
-    allowCredentials: lista.map((c) => ({ id: c.credential_id, transports: tipo === "yubikey" ? USB : ["internal"] })),
+    allowCredentials: lista.map((c) => ({ id: c.credential_id, transports: tipo === "yubikey" ? USB : biometriaPor(c.transports) })),
   });
   const hints = [tipo === "yubikey" ? "security-key" : "client-device"] as ("security-key" | "client-device")[];
   return { desafio: await guardarDesafio(`${purpose}:${tipo}`, opcoes.challenge, adminId, ip), opcoes: { ...opcoes, hints } };

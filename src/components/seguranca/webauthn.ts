@@ -10,7 +10,7 @@ function amigavel(e: unknown, tipo: Tipo): string {
   const n = (e as { name?: string })?.name;
   if (n === "NotAllowedError" || n === "AbortError") return tipo === "yubikey"
     ? "A chave não foi tocada a tempo ou o pedido foi cancelado. Encoste o dedo no disco dourado quando ela piscar."
-    : "A biometria foi cancelada ou o tempo acabou.";
+    : "A biometria não foi confirmada. Ela vale só no navegador em que foi cadastrada: se aqui apareceu \"Nenhuma chave de acesso disponível\", entre com a senha ou a YubiKey e cadastre a biometria deste navegador em Segurança.";
   if (n === "InvalidStateError") return "Este aparelho ou chave já está cadastrado.";
   if (n === "SecurityError") return "Isto só funciona no endereço oficial do sistema.";
   if (n === "NotSupportedError") return "Este navegador ou aparelho não aceita esta forma de entrar.";
